@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntrusionSense | GRC Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#">🛡️ IntrusionSense GRC</a>
+            
+            <div class="d-flex align-items-center">
+                <span class="navbar-text me-4">
+                    Status: <span class="badge bg-success" id="engine-status">Online</span>
+                </span>
+                <span class="navbar-text text-light me-3 border-end pe-3 border-secondary">
+                    <small class="text-muted">Logged in as:</small> <strong>{{ user_name }}</strong>
+                </span>
+                <a href="{{ url_for('logout') }}" class="btn btn-sm btn-outline-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4">
+        
+        <div class="row mb-4 g-4">
+            {% if user_role == 'Security_Engineer' %}
+                <div class="col-md-3">
+                    <div class="card text-center p-3 h-100 justify-content-center">
+                        <h6 class="text-muted text-uppercase mb-3">Total Packets</h6>
+                        <h2 id="total-packets" class="fw-bold mb-4">0</h2>
+                        <h6 class="text-muted text-uppercase mb-3">Active Threats</h6>
+                        <h2 id="active-threats" class="fw-bold text-danger">0</h2>
+                    </div>
+                </div>
+                
+                <div class="col-md-5">
+                    <div class="card p-3 h-100 d-flex align-items-center justify-content-center">
+                        <div style="width: 100%; max-width: 250px;">
+                            <canvas id="riskChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card text-center p-3 h-100 justify-content-center">
+                        <h5 class="text-muted mb-3">Live Simulator Control</h5>
+                        <select id="attack-type" class="form-select bg-dark text-light mb-3 border-secondary">
+                            <option value="Random">Real-World Mix (80% Safe / 20% Threat)</option>
+                            <option value="Force_LOW">Force: Benign Traffic (Low Risk)</option>
+                            <option value="Force_MEDIUM">Force: Medium Risk Attack (Randomized)</option>
+                            <option value="Force_HIGH">Force: High Risk Attack (Randomized)</option>
+                            <option value="Force_CRITICAL">Force: Critical Risk Attack (Randomized)</option>
+                        </select>
+                        <div class="d-grid gap-2 mt-3">
+                            <button id="sim-btn" class="btn btn-outline-primary" onclick="toggleSimulation()">Start Live Traffic Capture</button>
+                            <button id="pause-btn" class="btn btn-outline-warning disabled" onclick="togglePause()">⏸ Freeze Dashboard</button>
+                            <button id="retrain-btn" class="btn btn-outline-info mt-2" onclick="simulateRetraining()">🔄 Trigger ML Adaptive Retraining</button>
+                        </div>
+                    </div>
+                </div>
+                
+            {% else %}
+                <div class="col-md-4">
+                    <div class="card text-center p-4 h-100 justify-content-center border-secondary">
+                        <h6 class="text-muted text-uppercase mb-3">Continuous Monitoring</h6>
+                        <h4 class="fw-bold text-success">Active & Compliant</h4>
+                        <p class="small text-muted mt-2">All financial asset logs are being securely routed to the SQL database.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card text-center p-4 h-100 justify-content-center border-secondary">
+                        <h6 class="text-muted text-uppercase mb-3">Regulatory Posture</h6>
+                        <h4 class="fw-bold text-warning">Audit Ready</h4>
+                        <p class="small text-muted mt-2">Data Protection and PCI-DSS compliance trails are up to date.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card text-center p-4 h-100 justify-content-center border-warning">
+                        <h5 class="text-warning mb-3">Audit & Reporting</h5>
+                        <p class="text-muted small mb-4">Generate a tamper-proof historical audit log of all risk-classified network events for regulatory review.</p>
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('export_audit') }}" class="btn btn-warning fw-bold text-dark">📥 Download Audit Log (CSV)</a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="card p-3">
+            <h5 class="mb-3 border-bottom pb-2">
+                {% if user_role == 'Security_Engineer' %}
+                    Live Technical Threat Logs
+                {% else %}
+                    Historical Compliance & Risk Logs
+                {% endif %}
+            </h5>
+            
+            <div class="log-container">
+                <table class="table table-dark table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            {% if user_role == 'Security_Engineer' %}
+                                <th>Target Device (IP)</th>
+                                <th>Raw ML Signature</th>
+                                <th>Anomaly Detected</th>
+                            {% else %}
+                                <th>Impacted Asset</th>
+                                <th>Business Risk</th>
+                                <th>Compliance Impact</th>
+                            {% endif %}
+                            <th>System Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="log-table-body">
+                        {% if user_role == 'Compliance_Officer' %}
+                            {% for log in logs %}
+                            <tr>
+                                <td><span class="text-muted">{{ log.timestamp }}</span></td>
+                                <td class="fw-bold text-light">{{ log.asset }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if log.risk == 'CRITICAL' %}bg-danger
+                                        {% elif log.risk == 'HIGH' %}bg-danger
+                                        {% elif log.risk == 'MEDIUM' %}bg-warning
+                                        {% else %}bg-success{% endif %}">
+                                        {{ log.risk }}
+                                    </span>
+                                </td>
+                                <td><small>{{ log.impact }}</small></td>
+                                <td><small class="text-info">{{ log.action }}</small></td>
+                            </tr>
+                            {% endfor %}
+                            
+                            {% if not logs %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No historical audit logs found in the database.</td>
+                            </tr>
+                            {% endif %}
+                        {% else %}
+                            {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.USER_ROLE = "{{ user_role }}";
+    </script>
+    
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntrusionSense | Next-Gen FinTech Security</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .hero-section { padding: 100px 0; background: linear-gradient(180deg, #0d1117 0%, #161b22 100%); }
+        .feature-icon { font-size: 2.5rem; color: #58a6ff; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-transparent pt-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-4" href="#">🛡️ IntrusionSense</a>
+            <div class="d-flex">
+                <a href="{{ url_for('pricing_page') }}" class="btn btn-link text-light text-decoration-none me-3">Pricing</a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-primary">Sign In</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section text-center">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-4">Bridging Machine Learning<br>and FinTech Compliance.</h1>
+            <p class="lead text-muted mb-5 mx-auto" style="max-width: 600px;">
+                IntrusionSense catches undocumented Zero-Day exploits using hybrid AI, and instantly translates network anomalies into actionable Governance, Risk, and Compliance (GRC) reports.
+            </p>
+            <a href="{{ url_for('pricing_page') }}" class="btn btn-primary btn-lg px-5 me-3 fw-bold">View Plans</a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-5">Access Portal</a>
+        </div>
+    </section>
+
+    <section class="container py-5 mt-5">
+        <div class="row text-center g-4">
+            <div class="col-md-4">
+                <div class="feature-icon">🧠</div>
+                <h5 class="fw-bold">Hybrid ML Engine</h5>
+                <p class="text-muted small">Dual Random Forest and Isolation Forest models ensure 99.7% accuracy while catching invisible Zero-Day threats.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-icon">📊</div>
+                <h5 class="fw-bold">Automated GRC Logic</h5>
+                <p class="text-muted small">Stop reading hex dumps. Our Python engine translates raw packets into High/Medium/Low business risks instantly.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-icon">⚡</div>
+                <h5 class="fw-bold">Real-Time Remediation</h5>
+                <p class="text-muted small">Automatically trigger SLA-compliant actions, from rate-limiting IPs to complete network quarantine.</p>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>

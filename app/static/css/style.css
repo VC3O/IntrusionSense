@@ -1,0 +1,28 @@
+body { background-color: #0d1117; color: #c9d1d9; }
+.navbar { background-color: #161b22; border-bottom: 1px solid #30363d; }
+.card { background-color: #161b22; border: 1px solid #30363d; }
+.table-dark { background-color: #161b22; }
+
+/* Custom Risk Badges */
+.badge-low { background-color: #238636; color: white; }
+.badge-medium { background-color: #d29922; color: white; }
+.badge-high { background-color: #f85149; color: white; }
+.badge-critical { background-color: #9e1c23; color: white; border: 1px solid white;}
+
+.log-container { max-height: 400px; overflow-y: auto; }
+
+/* Bootstrap 5 Table Override for Flashing Rows */
+@keyframes flashRed {
+    0% { 
+        background-color: rgba(218, 54, 51, 0.5) !important; 
+        box-shadow: inset 0 0 0 9999px rgba(218, 54, 51, 0.5) !important; 
+    }
+    100% { 
+        background-color: transparent !important; 
+        box-shadow: inset 0 0 0 9999px transparent !important; 
+    }
+}
+
+.table-dark tbody tr.flash-row td {
+    animation: flashRed 2.5s ease-out;
+}

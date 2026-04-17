@@ -1,0 +1,19 @@
+# Virtual Environment
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Local Database (You don't want to upload your test accounts!)
+instance/
+*.db
+*.sqlite3
+
+# Environment Variables (If you add API keys later)
+.env
+
+# Large Datasets (GitHub blocks files over 100MB)
+data/*.csv
+data/*.pcap
